@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router";
 import RecipeDetail from "../components/RecipeDetail";
 import type { Recipe } from "../models/recipe";
 import { useEffect } from "react";
+import CookingTimer from "../components/CookingTimer";
 
 type RecipeDetailPageProps = {
   recipes: Recipe[];
@@ -45,7 +46,7 @@ const RecipeDetailPage = ({ recipes, onDelete }: RecipeDetailPageProps) => {
       <Button onClick={() => navigate(-1)} sx={{ mb: 2 }}>← Retour</Button>
 
       <RecipeDetail recipe={recipe} />
-
+            {recipe.cookTime > 0 && <CookingTimer key={recipe.id} minutes={recipe.cookTime} />}
       <Box sx={{ mt: 2 }}>
         <Button variant="contained" color="error" onClick={handleDelete}>
           Supprimer
