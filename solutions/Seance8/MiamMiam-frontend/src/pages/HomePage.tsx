@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import {  useEffect } from "react";
 import { Box, Typography, Button } from "@mui/material";
 import { useSearchParams } from "react-router";
 import RecipeList from "../components/RecipeList";
 import { SearchBar } from "../components/SearchBar";
 import { CategoryFilter } from "../components/CategoryFilter";
 import type { Recipe } from "../models/recipe";
-
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 type HomePageProps = {
   recipes: Recipe[];
   favorites: number[];
@@ -27,17 +27,7 @@ const HomePage = ({ recipes, favorites, onToggleFavorite }: HomePageProps) => {
   const categoryId =
     categoryParam !== null && !Number.isNaN(categoryNumber) ? categoryNumber : null;
 
-  // Exo 18.1 : ce qui est RECHERCHÉ, mis à jour 300 ms après la dernière frappe
-  const [debouncedQuery, setDebouncedQuery] = useState(query);
-
-  useEffect(() => {
-    // Exo 18.3 : console.log("effet : timeout programmé pour", query);
-    const timeoutId = setTimeout(() => setDebouncedQuery(query), 300);
-    return () => {
-      // Exo 18.3 : console.log("nettoyage : timeout annulé pour", query);
-      clearTimeout(timeoutId);
-    };
-  }, [query]);
+   const debouncedQuery = useDebouncedValue(query, 300);
 
   // Exo 18.2 : valeur dérivée, pas de nouvel état
   const isSearching = query !== debouncedQuery;

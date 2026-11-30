@@ -66,7 +66,7 @@ const RecipeDetail = ({ recipe }: RecipeDetailProps) => {
           const calculatedQuantity = Math.round(ingredient.quantity * ratio * 10) / 10;
 
           return (
-            <li key={ingredient.name}>
+            <li key={`${ingredient.name}-${ingredient.unit}`}>
               {calculatedQuantity} {ingredient.unit} {ingredient.name}
             </li>
           );

@@ -1,7 +1,14 @@
-import type { RecipeFormData, IngredientInput, StepInput } from "../components/RecipeForm";
+// Model : accès au stockage du navigateur.
+// Seuls les hooks (hooks/) utilisent ce fichier : les composants n'y accèdent jamais.
+import type {
+  RecipeFormData,
+  IngredientInput,
+  StepInput,
+  RecipeDraft,
+} from "../models/recipeForm";
 
 // =====================================================================
-// FAVORIS (Exo 17.2 et 17.3) — localStorage
+// FAVORIS — localStorage
 // =====================================================================
 
 const FAVORITES_KEY = "miammiam.favorites";
@@ -27,20 +34,14 @@ export const saveFavorites = (favorites: number[]): void => {
 };
 
 // =====================================================================
-// BROUILLON DU FORMULAIRE (Exo 17.5 et 17.6) — sessionStorage
+// BROUILLON DU FORMULAIRE — sessionStorage
 // =====================================================================
 
-// Exo 17.5 : sessionStorage plutôt que localStorage, car le brouillon ne concerne
-// que l'onglet en cours : il survit à un rechargement accidentel (F5), mais il n'est
-// pas partagé avec les autres onglets et disparaît à la fermeture de l'onglet
-// (pas de vieux brouillon oublié qui réapparaît des jours plus tard).
+// Choix du sessionStorage plutôt que localStorage : le brouillon ne concerne
+// que l'onglet en cours. Il survit à un rechargement accidentel (F5), mais il
+// n'est pas partagé avec les autres onglets et disparaît à la fermeture de
+// l'onglet (pas de vieux brouillon oublié qui réapparaît des jours plus tard).
 const DRAFT_KEY = "miammiam.recipeDraft";
-
-export interface RecipeDraft {
-  form: RecipeFormData;
-  ingredients: IngredientInput[];
-  steps: StepInput[];
-}
 
 // Type guards
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -93,7 +94,6 @@ export const saveDraft = (draft: RecipeDraft): void => {
   sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 };
 
-// Exo 17.6 : supprimer le brouillon
 export const clearDraft = (): void => {
   sessionStorage.removeItem(DRAFT_KEY);
 };

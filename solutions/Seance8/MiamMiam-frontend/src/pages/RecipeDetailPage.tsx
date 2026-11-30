@@ -45,7 +45,7 @@ const RecipeDetailPage = ({ recipes, onDelete }: RecipeDetailPageProps) => {
       {/* Exo 16.2 : bouton Retour */}
       <Button onClick={() => navigate(-1)} sx={{ mb: 2 }}>← Retour</Button>
 
-      <RecipeDetail recipe={recipe} />
+       <RecipeDetail key={recipe.id} recipe={recipe} />
             {recipe.cookTime > 0 && <CookingTimer key={recipe.id} minutes={recipe.cookTime} />}
       <Box sx={{ mt: 2 }}>
         <Button variant="contained" color="error" onClick={handleDelete}>

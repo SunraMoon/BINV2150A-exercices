@@ -1,4 +1,4 @@
-import {Card,CardMedia,CardContent,CardActions,Typography,Button,Chip,Rating,Stack,Box,} from "@mui/material";
+import {Card,CardMedia,CardContent,CardActions,Typography,Button,Chip,Rating,Box,} from "@mui/material";
 import type { Recipe } from "../models/recipe";
 import { categories } from "../data/categories";
 import FavoriteButton from "./FavoriteButton";

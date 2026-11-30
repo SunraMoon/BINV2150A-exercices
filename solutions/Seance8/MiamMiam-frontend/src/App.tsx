@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
 import Layout from "./components/Layout";
@@ -6,38 +5,21 @@ import HomePage from "./pages/HomePage";
 import AddRecipePage from "./pages/AddRecipePage";
 import RecipeDetailPage from "./pages/RecipeDetailPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import { recipes as initialRecipes } from "./data/recipes";
-import type { Recipe, NewRecipe } from "./models/recipe";
-import { loadFavorites, saveFavorites } from "./utils/storage"; // Exo 17.3
+import { useRecipes } from "./hooks/useRecipes";
+import { useFavorites } from "./hooks/useFavorites";
 
 const theme = createTheme({ palette: { primary: { main: "#e65100" } } });
 
 const App = () => {
-  const [recipes, setRecipes] = useState<Recipe[]>(initialRecipes);
+  // Exo 19 : les hooks partagés sont appelés UNE SEULE FOIS, ici, dans le parent
+  // commun qui ne disparaît jamais ; leurs valeurs sont passées aux pages en props.
+  const { recipes, addRecipe, deleteRecipe } = useRecipes();
+  const { favoriteIds, toggleFavorite, isFavorite } = useFavorites();
 
-  // Exo 17.3 : initialisation paresseuse → localStorage lu une seule fois, au premier rendu
-  const [favorites, setFavorites] = useState<number[]>(() => loadFavorites());
-
-  // Exo 17.3 : chaque changement de favorites est enregistré dans le localStorage
-  useEffect(() => {
-    saveFavorites(favorites);
-  }, [favorites]);
-
-  const addRecipe = (newRecipe: NewRecipe): number => {
-    const recipe: Recipe = { ...newRecipe, id: Date.now(), authorId: 1 };
-    setRecipes((prev) => [...prev, recipe]);
-    return recipe.id;
-  };
-
-  const deleteRecipe = (id: number) => {
-    setRecipes((prev) => prev.filter((r) => r.id !== id));
-    setFavorites((prev) => prev.filter((favId) => favId !== id));
-  };
-
-  const toggleFavorite = (id: number) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
-    );
+  // Une recette supprimée ne doit pas rester dans les favoris
+  const handleDeleteRecipe = (id: number) => {
+    deleteRecipe(id);
+    if (isFavorite(id)) toggleFavorite(id);
   };
 
   return (
@@ -45,13 +27,22 @@ const App = () => {
       <CssBaseline />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Layout favoritesCount={favorites.length} />}>
+          <Route path="/" element={<Layout favoritesCount={favoriteIds.length} />}>
             <Route
               index
-              element={<HomePage recipes={recipes} favorites={favorites} onToggleFavorite={toggleFavorite} />}
+              element={
+                <HomePage
+                  recipes={recipes}
+                  favorites={favoriteIds}
+                  onToggleFavorite={toggleFavorite}
+                />
+              }
             />
             <Route path="recipes/new" element={<AddRecipePage onAdd={addRecipe} />} />
-            <Route path="recipes/:id" element={<RecipeDetailPage recipes={recipes} onDelete={deleteRecipe} />} />
+            <Route
+              path="recipes/:id"
+              element={<RecipeDetailPage recipes={recipes} onDelete={handleDeleteRecipe} />}
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
