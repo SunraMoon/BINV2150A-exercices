@@ -1,30 +1,63 @@
-import { Typography, Button, Box } from "@mui/material";
+import { useState, useEffect } from "react";
+import { Typography, Button, Box, CircularProgress } from "@mui/material";
 import { Link, useParams, useNavigate } from "react-router";
 import RecipeDetail from "../components/RecipeDetail";
-import type { Recipe } from "../models/recipe";
-import { useEffect } from "react";
 import CookingTimer from "../components/CookingTimer";
+import { getRecipe } from "../services/recipes.service";
+import type { Recipe } from "../models/recipe";
 
 type RecipeDetailPageProps = {
-  recipes: Recipe[];
   onDelete: (id: number) => void;
 };
 
-const RecipeDetailPage = ({ recipes, onDelete }: RecipeDetailPageProps) => {
-  // Exo 16.1 : lire l'id dans l'URL (toujours une string !)
+// Résultat d'un chargement : pour quel id, et la recette (null = introuvable)
+type LoadResult = { id: number; recipe: Recipe | null };
+
+const RecipeDetailPage = ({ onDelete }: RecipeDetailPageProps) => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const recipeId = Number(id); // "abc" → NaN
+  const isInvalidId = Number.isNaN(recipeId);
 
-  const recipe = recipes.find((r) => r.id === Number(id));
+  const [result, setResult] = useState<LoadResult | null>(null);
 
-    // Exo 17.1 : titre de l'onglet = titre de la recette
-  // (avant le if : un hook ne doit jamais être après un return)
-  const pageTitle = recipe ? `${recipe.title} - MiamMiam` : "Recette introuvable - MiamMiam";
+  // Exo 21.6 : chargement de la recette depuis l'API
+  useEffect(() => {
+    if (isInvalidId) return; // /recipes/abc : inutile d'interroger l'API
+
+    let ignore = false; // ignore une réponse arrivée après un changement d'id
+    getRecipe(recipeId)
+      .then((data) => {
+        if (!ignore) setResult({ id: recipeId, recipe: data });
+      })
+      .catch(() => {
+        if (!ignore) setResult({ id: recipeId, recipe: null }); // 404 → introuvable
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [recipeId, isInvalidId]);
+
+  // Valeurs dérivées : en chargement tant que le résultat ne correspond pas à l'id de l'URL
+  // (évite un setLoading(true) dans l'effet, refusé par la règle set-state-in-effect)
+  const loading = !isInvalidId && (result === null || result.id !== recipeId);
+  const recipe = !isInvalidId && !loading ? result?.recipe ?? null : null;
+
+  // Exo 17.1 : titre de l'onglet (avant les return : règle des hooks)
+  const pageTitle = recipe ? `${recipe.title} - MiamMiam` : "MiamMiam";
   useEffect(() => {
     document.title = pageTitle;
   }, [pageTitle]);
 
-  // Exo 16.1 : /recipes/abc ou /recipes/999 → recette introuvable
+  if (loading) {
+    return (
+      <Box sx={{ textAlign: "center", my: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  // Exo 16.1 + 21.6 : id non numérique, inconnu (404) ou API injoignable
   if (!recipe) {
     return (
       <>
@@ -34,7 +67,7 @@ const RecipeDetailPage = ({ recipes, onDelete }: RecipeDetailPageProps) => {
     );
   }
 
-  // Exo 16.3 : supprimer puis revenir à la liste, sans pouvoir revenir ici
+  // Exo 16.3 : replace → impossible de revenir sur la recette supprimée
   const handleDelete = () => {
     onDelete(recipe.id);
     navigate("/", { replace: true });
@@ -42,12 +75,15 @@ const RecipeDetailPage = ({ recipes, onDelete }: RecipeDetailPageProps) => {
 
   return (
     <>
-      {/* Exo 16.2 : bouton Retour */}
       <Button onClick={() => navigate(-1)} sx={{ mb: 2 }}>← Retour</Button>
 
-       <RecipeDetail key={recipe.id} recipe={recipe} />
-            {recipe.cookTime > 0 && <CookingTimer key={recipe.id} minutes={recipe.cookTime} />}
-      <Box sx={{ mt: 2 }}>
+      {/* key : nouvelle recette → nouveau composant → portions remises à zéro */}
+      <RecipeDetail key={recipe.id} recipe={recipe} />
+
+      {/* Exo 18.4 */}
+      {recipe.cookTime > 0 && <CookingTimer key={recipe.id} minutes={recipe.cookTime} />}
+
+      <Box sx={{ mt: 3 }}>
         <Button variant="contained" color="error" onClick={handleDelete}>
           Supprimer
         </Button>

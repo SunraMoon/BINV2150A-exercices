@@ -2,28 +2,30 @@ import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import RecipeCard from "./RecipeCard";
 import type { Recipe } from "../models/recipe";
+import type { Category } from "../models/category";
 
 interface RecipeListProps {
   recipes: Recipe[];
- 
-  favorites: number[]; // 👉 Ajout
-  onToggleFavorite: (id: number) => void; // 👉 Ajout
+  categories: Category[];
+  favorites: number[];
+  onToggleFavorite: (id: number) => void;
 }
 
-const RecipeList = ({ recipes,  favorites, onToggleFavorite }: RecipeListProps) => {
+const RecipeList = ({ recipes, categories, favorites, onToggleFavorite }: RecipeListProps) => {
   if (recipes.length === 0) {
     return <Typography>Aucune recette pour le moment.</Typography>;
   }
 
   return (
     <Grid container spacing={2}>
+      {/* key = recipe.id : stable et unique (jamais l'index, Trouvez l'erreur 2) */}
       {recipes.map((recipe) => (
         <Grid key={recipe.id} size={{ xs: 12, sm: 6, md: 4 }}>
-          <RecipeCard 
-            recipe={recipe} 
-            
-            isFavorite={favorites.includes(recipe.id)} // 👉 Transmis à la carte
-            onToggleFavorite={onToggleFavorite} // 👉 Transmis à la carte
+          <RecipeCard
+            recipe={recipe}
+            category={categories.find((c) => c.id === recipe.categoryId)}
+            isFavorite={favorites.includes(recipe.id)}
+            onToggleFavorite={onToggleFavorite}
           />
         </Grid>
       ))}

@@ -7,14 +7,16 @@ import RecipeDetailPage from "./pages/RecipeDetailPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { useRecipes } from "./hooks/useRecipes";
 import { useFavorites } from "./hooks/useFavorites";
+import { useCategories } from "./hooks/useCategories";
 
 const theme = createTheme({ palette: { primary: { main: "#e65100" } } });
 
 const App = () => {
-  // Exo 19 : les hooks partagés sont appelés UNE SEULE FOIS, ici, dans le parent
+  // Les hooks partagés sont appelés UNE SEULE FOIS, ici, dans le parent
   // commun qui ne disparaît jamais ; leurs valeurs sont passées aux pages en props.
-  const { recipes, addRecipe, deleteRecipe } = useRecipes();
+  const { recipes, loading, error, addRecipe, deleteRecipe } = useRecipes();
   const { favoriteIds, toggleFavorite, isFavorite } = useFavorites();
+  const { categories } = useCategories();
 
   // Une recette supprimée ne doit pas rester dans les favoris
   const handleDeleteRecipe = (id: number) => {
@@ -33,15 +35,21 @@ const App = () => {
               element={
                 <HomePage
                   recipes={recipes}
+                  categories={categories}
+                  loading={loading}
+                  error={error}
                   favorites={favoriteIds}
                   onToggleFavorite={toggleFavorite}
                 />
               }
             />
-            <Route path="recipes/new" element={<AddRecipePage onAdd={addRecipe} />} />
+            <Route
+              path="recipes/new"
+              element={<AddRecipePage categories={categories} onAdd={addRecipe} />}
+            />
             <Route
               path="recipes/:id"
-              element={<RecipeDetailPage recipes={recipes} onDelete={handleDeleteRecipe} />}
+              element={<RecipeDetailPage onDelete={handleDeleteRecipe} />}
             />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

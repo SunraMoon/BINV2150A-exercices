@@ -1,53 +1,41 @@
-import {Card,CardMedia,CardContent,CardActions,Typography,Button,Chip,Rating,Box,} from "@mui/material";
-import type { Recipe } from "../models/recipe";
-import { categories } from "../data/categories";
-import FavoriteButton from "./FavoriteButton";
+import {
+  Card,
+  CardMedia,
+  CardContent,
+  CardActions,
+  Typography,
+  Button,
+  Chip,
+  Rating,
+  Box,
+} from "@mui/material";
 import { Link } from "react-router";
+import type { Recipe } from "../models/recipe";
+import type { Category } from "../models/category";
+import FavoriteButton from "./FavoriteButton";
 
 interface RecipeCardProps {
   recipe: Recipe;
-  
-  isFavorite: boolean; 
+  category: Category | undefined; // undefined si catégories pas encore chargées
+  isFavorite: boolean;
   onToggleFavorite: (id: number) => void;
 }
 
-const RecipeCard = ({ recipe ,isFavorite, onToggleFavorite }: RecipeCardProps) => {
-  // Recherche de la catégorie associée à la recette
-  if (!recipe) {
-    return null;
-  }
-  const category = categories.find((c) => c.id === recipe.categoryId);
+const RecipeCard = ({ recipe, category, isFavorite, onToggleFavorite }: RecipeCardProps) => {
   const totalTime = recipe.prepTime + recipe.cookTime;
 
   return (
     <Card sx={{ maxWidth: 345, display: "flex", flexDirection: "column", height: "100%" }}>
       {recipe.imageUrl && (
-        <CardMedia
-          component="img"
-          height="200"
-          image={recipe.imageUrl}
-          alt={recipe.title}
-        />
+        <CardMedia component="img" height="200" image={recipe.imageUrl} alt={recipe.title} />
       )}
 
       <CardContent sx={{ flexGrow: 1 }}>
         {/* Catégorie et tags */}
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, mb: 1 }}>
-          {category && (
-            <Chip
-              label={category.name}
-              color="primary"
-              size="small"
-            />
-          )}
-
+          {category && <Chip label={category.name} color="primary" size="small" />}
           {recipe.tags.map((tag) => (
-            <Chip
-              key={tag}
-              label={tag}
-              variant="outlined"
-              size="small"
-            />
+            <Chip key={tag} label={tag} variant="outlined" size="small" />
           ))}
         </Box>
 
@@ -66,25 +54,21 @@ const RecipeCard = ({ recipe ,isFavorite, onToggleFavorite }: RecipeCardProps) =
         </Typography>
 
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-  <Rating
-    value={recipe.difficulty}
-    max={5}
-    readOnly
-    size="small"
-  />
+          <Rating value={recipe.difficulty} max={5} readOnly size="small" />
           <Typography variant="caption" color="text.secondary">
             ({recipe.difficulty}/5)
           </Typography>
         </Box>
       </CardContent>
 
-     <CardActions sx={{ justifyContent: "space-between" }}>
-  <Button size="small" component={Link} to={`/recipes/${recipe.id}`}>
-  Voir la recette
-</Button>
-  
-  <FavoriteButton isFavorite={isFavorite} onToggle={() => onToggleFavorite(recipe.id)} />
-</CardActions>
+      <CardActions sx={{ justifyContent: "space-between" }}>
+        {/* Exo 15.5 : navigation sans rechargement */}
+        <Button size="small" component={Link} to={`/recipes/${recipe.id}`}>
+          Voir la recette
+        </Button>
+        {/* Exo 16.3 : le bouton « Supprimer » est sur la page de détail */}
+        <FavoriteButton isFavorite={isFavorite} onToggle={() => onToggleFavorite(recipe.id)} />
+      </CardActions>
     </Card>
   );
 };
